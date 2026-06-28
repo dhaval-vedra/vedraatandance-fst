@@ -1,0 +1,2 @@
+type,name,face_id,location,role,country,date,in_time,out_time,hours_worked,attendance_lat,attendance_lng,distance_from_office_m,mobile,email,registered_at
+attendance,Dhaval Gameti,DH123N,Gujarat ,Owner,India,28-06-2026,09:41:04,09:44:24,0.06,23.450136,72.4242825,21.6,6351182748,gametidhaval980@gmail.com,2026-06-05T06:49:06.845352

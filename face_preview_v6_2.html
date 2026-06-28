@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Vedra AI V6.2 - Face Recognition System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;color:#333}
+        .container{max-width:1400px;margin:0 auto;padding:20px}
+
+        header{background:rgba(255,255,255,.95);border-radius:20px;padding:20px 30px;margin-bottom:25px;box-shadow:0 10px 30px rgba(0,0,0,.2);backdrop-filter:blur(10px)}
+        header h1{color:#667eea;font-size:2rem;display:flex;align-items:center;gap:12px}
+        header p{color:#666;margin-top:8px}
+        .header-badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+        .badge{padding:4px 12px;border-radius:20px;font-size:.8rem;font-weight:700}
+        .badge-online{background:#2ed573;color:#fff}
+        .badge-offline{background:#ff4757;color:#fff}
+        .badge-info{background:#667eea;color:#fff}
+        .badge-geo{background:#ffa502;color:#fff}
+
+        .main-nav{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:25px;background:rgba(255,255,255,.1);padding:12px;border-radius:50px;backdrop-filter:blur(5px)}
+        .nav-btn{background:rgba(255,255,255,.9);border:none;padding:10px 20px;border-radius:40px;cursor:pointer;font-size:.95rem;font-weight:600;transition:all .3s;color:#667eea;display:flex;align-items:center;gap:8px}
+        .nav-btn:hover{transform:translateY(-2px);box-shadow:0 5px 15px rgba(0,0,0,.2)}
+        .nav-btn.active{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff}
+
+        .section{display:none;background:rgba(255,255,255,.95);border-radius:20px;padding:25px;margin-bottom:25px;box-shadow:0 10px 30px rgba(0,0,0,.1);animation:fadeIn .3s ease}
+        .section.active{display:block}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+        .section h2{color:#667eea;margin-bottom:20px;display:flex;align-items:center;gap:10px;border-bottom:2px solid #e0e0e0;padding-bottom:12px}
+
+        .form-group{margin-bottom:18px}
+        .form-group label{display:block;margin-bottom:6px;font-weight:600;color:#555}
+        .form-group input,.form-group select,.form-group textarea{width:100%;padding:11px 14px;border:2px solid #e0e0e0;border-radius:12px;font-size:1rem;transition:all .3s}
+        .form-group input:focus,.form-group select:focus{outline:none;border-color:#667eea;box-shadow:0 0 0 3px rgba(102,126,234,.1)}
+
+        .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:16px;padding:14px;background:#f8f9fa;border-radius:14px}
+        .grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
+
+        .btn-primary{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff}
+        .btn-secondary{background:#6c5ce7;color:#fff}
+        .btn-success{background:#2ed573;color:#fff}
+        .btn-warning{background:#ffa502;color:#fff}
+        .btn-danger{background:#ff4757;color:#fff}
+        .btn-info{background:#0984e3;color:#fff}
+        .btn-primary,.btn-secondary,.btn-success,.btn-warning,.btn-danger,.btn-info{padding:11px 22px;border:none;border-radius:40px;cursor:pointer;font-size:1rem;font-weight:600;transition:all .3s;display:inline-flex;align-items:center;gap:8px}
+        .btn-primary:hover,.btn-secondary:hover,.btn-success:hover,.btn-warning:hover,.btn-danger:hover,.btn-info:hover{transform:translateY(-2px);box-shadow:0 5px 15px rgba(0,0,0,.2)}
+        button:disabled{opacity:.6;cursor:not-allowed;transform:none!important}
+
+        .camera-controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+        .camera-container{position:relative;width:100%;max-width:640px;margin:16px 0;border-radius:15px;overflow:hidden;background:#000;box-shadow:0 8px 25px rgba(0,0,0,.3)}
+        .camera-container video{width:100%;height:auto;display:block}
+
+        /* GPS indicator */
+        .gps-indicator{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;margin-bottom:14px;font-size:.9rem;font-weight:600}
+        .gps-ok{background:#d4edda;color:#155724;border:1px solid #c3e6cb}
+        .gps-warn{background:#fff3cd;color:#856404;border:1px solid #ffc107}
+        .gps-error{background:#f8d7da;color:#721c24;border:1px solid #f5c6cb}
+
+        /* Samples grid */
+        .samples-grid,.gallery-grid{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+        .sample-item,.gallery-item{position:relative;width:110px;height:110px;border-radius:12px;overflow:hidden;box-shadow:0 4px 10px rgba(0,0,0,.15);border:2px solid #fff;transition:transform .2s;cursor:pointer}
+        .gallery-item:hover{transform:scale(1.06)}
+        .sample-item img,.gallery-item img{width:100%;height:100%;object-fit:cover}
+        .sample-number,.gallery-tag{position:absolute;bottom:0;right:0;background:rgba(0,0,0,.7);color:#fff;padding:2px 8px;font-size:.72rem;border-radius:8px 0 0 0}
+        .best-badge{position:absolute;top:4px;left:4px;background:#ffd700;color:#000;padding:2px 6px;font-size:.68rem;border-radius:6px;font-weight:700}
+
+        /* Recognition result */
+        .recognition-result{margin-top:18px;padding:20px;background:#f8f9fa;border-radius:15px;text-align:center}
+        .recognition-success i{color:#2ed573;font-size:3rem;margin-bottom:10px}
+        .recognition-unknown i{color:#ff4757;font-size:3rem;margin-bottom:10px}
+        .recognition-geo-fail i{color:#ffa502;font-size:3rem;margin-bottom:10px}
+        .confidence-bar{width:100%;height:8px;background:#e0e0e0;border-radius:4px;overflow:hidden;margin:10px 0}
+        .confidence-fill{height:100%;background:linear-gradient(90deg,#2ed573,#00b894);transition:width .3s}
+        .geo-distance-badge{display:inline-block;padding:5px 14px;border-radius:20px;margin-top:8px;font-weight:700;font-size:.9rem}
+        .geo-ok-badge{background:#d4edda;color:#155724}
+        .geo-fail-badge{background:#f8d7da;color:#721c24}
+
+        /* Info cards */
+        .info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-bottom:18px}
+        .info-card{background:#f8f9fa;border-radius:15px;padding:18px;margin-bottom:14px}
+        .info-card h3{color:#667eea;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+
+        /* Report table */
+        .report-table{width:100%;border-collapse:collapse;font-size:.9rem}
+        .report-table th{background:#667eea;color:#fff;padding:10px 12px;text-align:left}
+        .report-table td{padding:9px 12px;border-bottom:1px solid #e0e0e0}
+        .report-table tr:nth-child(even){background:#f8f9fa}
+        .report-table tr:hover{background:#eef0fd}
+        .status-present{color:#2ed573;font-weight:700}
+        .status-absent{color:#ff4757;font-weight:700}
+        .status-in{color:#0984e3;font-weight:700}
+        .status-out{color:#6c5ce7;font-weight:700}
+
+        /* Status messages */
+        .status-message{margin-top:12px;padding:11px;border-radius:10px;display:none}
+        .status-success{display:block!important;background:#d4edda;color:#155724;border:1px solid #c3e6cb}
+        .status-error{display:block!important;background:#f8d7da;color:#721c24;border:1px solid #f5c6cb}
+        .status-info{display:block!important;background:#d1ecf1;color:#0c5460;border:1px solid #bee5eb}
+
+        /* Delete warning */
+        .delete-warning{background:#fff3cd;border:1px solid #ffc107;padding:14px;border-radius:12px;margin-bottom:18px;display:flex;align-items:flex-start;gap:10px}
+        .delete-warning i{color:#856404;margin-top:2px}
+
+        footer{text-align:center;padding:20px;color:rgba(255,255,255,.8)}
+
+        @media(max-width:768px){
+            .container{padding:10px}
+            .main-nav{border-radius:20px;overflow-x:auto;flex-wrap:nowrap}
+            .nav-btn{padding:8px 14px;font-size:.82rem;white-space:nowrap}
+            .camera-controls{flex-direction:column}
+            .grid-2{grid-template-columns:1fr}
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Header -->
+    <header>
+        <h1><i class="fas fa-brain"></i> Vedra AI V6.2</h1>
+        <p>Advanced Face Recognition &amp; GPS Geo-fenced IN-OUT Attendance System</p>
+        <div class="header-badges">
+            <span id="api-status" class="badge badge-offline"><i class="fas fa-circle"></i> Checking API…</span>
+            <span id="gps-global-status" class="badge badge-geo"><i class="fas fa-map-marker-alt"></i> GPS: Waiting…</span>
+            <span class="badge badge-info"><i class="fas fa-shield-alt"></i> 500m Geo-fence</span>
+            <span class="badge badge-info"><i class="fas fa-images"></i> 5-Sample Registration</span>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="main-nav">
+        <button class="nav-btn active" onclick="showSection('register')"><i class="fas fa-user-plus"></i> Register</button>
+        <button class="nav-btn" onclick="showSection('attendance')"><i class="fas fa-fingerprint"></i> Attendance</button>
+        <button class="nav-btn" onclick="showSection('update')"><i class="fas fa-edit"></i> Update Face</button>
+        <button class="nav-btn" onclick="showSection('gallery')"><i class="fas fa-images"></i> Face Gallery</button>
+        <button class="nav-btn" onclick="showSection('metadata')"><i class="fas fa-id-card"></i> User Details</button>
+        <button class="nav-btn" onclick="showSection('reports')"><i class="fas fa-chart-line"></i> Reports</button>
+        <button class="nav-btn" onclick="showSection('delete')"><i class="fas fa-trash"></i> Delete User</button>
+        <button class="nav-btn" onclick="showSection('info')"><i class="fas fa-info-circle"></i> System Info</button>
+    </nav>
+
+    <main>
+
+        <!-- ═══ REGISTER ═══════════════════════════════════════════════════════ -->
+        <section id="register" class="section active">
+            <h2><i class="fas fa-user-plus"></i> Register New User</h2>
+
+            <!-- GPS status for registration -->
+            <div id="reg-gps-status" class="gps-indicator gps-warn">
+                <i class="fas fa-satellite-dish"></i>
+                <span>Acquiring GPS location… (required for geo-fenced attendance)</span>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-user"></i> Full Name *</label>
+                <input type="text" id="reg-name" placeholder="Enter user full name">
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label><i class="fas fa-map-marker-alt"></i> Location / Office</label>
+                    <input type="text" id="reg-location" placeholder="Work location name">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-id-badge"></i> Role</label>
+                    <input type="text" id="reg-role" placeholder="Job role">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-flag"></i> Country</label>
+                    <input type="text" id="reg-country" value="India" placeholder="Country">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-phone"></i> Mobile</label>
+                    <input type="tel" id="reg-mobile" placeholder="Mobile number">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" id="reg-email" placeholder="Email address">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-qrcode"></i> Face ID</label>
+                    <input type="text" id="reg-faceid" placeholder="Unique face ID (optional)">
+                </div>
+                <div class="form-group">
+                    <label><input type="checkbox" id="reg-encrypt-embeddings"> Enable face embedding encryption</label>
+                    <small style="color:#555;display:block;margin-top:4px">Ask the server to encrypt embeddings and secure stored biometric data.</small>
+                </div>
+            </div>
+
+            <div class="camera-controls">
+                <button id="start-camera-reg" class="btn-primary" onclick="toggleCamera('reg')">
+                    <i class="fas fa-camera"></i> Start Camera
+                </button>
+                <button id="capture-samples" class="btn-secondary" disabled onclick="captureSample()">
+                    <i class="fas fa-images"></i> Capture Sample (<span id="sample-count">0</span>/5)
+                </button>
+                <button id="register-user" class="btn-success" disabled onclick="registerUser()">
+                    <i class="fas fa-save"></i> Register User
+                </button>
+                <button class="btn-warning" onclick="capturedSamples=[];renderPreviews(capturedSamples,'samples-preview');document.getElementById('sample-count').textContent='0';document.getElementById('register-user').disabled=true;">
+                    <i class="fas fa-redo"></i> Reset Samples
+                </button>
+            </div>
+
+            <div class="camera-container">
+                <video id="video-reg" autoplay playsinline></video>
+                <canvas id="canvas-reg" style="display:none"></canvas>
+            </div>
+            <div id="samples-preview" class="samples-grid"></div>
+            <div id="register-status" class="status-message"></div>
+        </section>
+
+        <!-- ═══ ATTENDANCE ═════════════════════════════════════════════════════ -->
+        <section id="attendance" class="section">
+            <h2><i class="fas fa-fingerprint"></i> Mark Attendance (IN / OUT)</h2>
+
+            <div id="att-gps-status" class="gps-indicator gps-warn">
+                <i class="fas fa-satellite-dish"></i>
+                <span>Acquiring GPS… attendance will check 500m geo-fence.</span>
+            </div>
+
+            <div class="info-card" style="margin-bottom:14px">
+                <p><i class="fas fa-info-circle" style="color:#667eea"></i>
+                <strong>How it works:</strong> Look at camera → Recognize → First scan = IN, second scan (after 3 min) = OUT.
+                You must be within <strong>500 m</strong> of your registered location.</p>
+            </div>
+
+            <div class="camera-controls">
+                <button id="start-camera-att" class="btn-primary" onclick="toggleCamera('att')">
+                    <i class="fas fa-camera"></i> Start Camera
+                </button>
+                <button id="recognize-face" class="btn-secondary" disabled onclick="recognizeFace()">
+                    <i class="fas fa-search"></i> Recognize &amp; Mark
+                </button>
+            </div>
+
+            <div class="camera-container">
+                <video id="video-att" autoplay playsinline></video>
+                <canvas id="canvas-att" style="display:none"></canvas>
+            </div>
+
+            <div id="recognition-result" class="recognition-result">
+                <div>
+                    <i class="fas fa-user-circle" style="font-size:3rem;color:#ccc"></i>
+                    <p style="margin-top:8px;color:#999">Click "Recognize &amp; Mark" to process attendance</p>
+                </div>
+            </div>
+            <div id="attendance-status" class="status-message"></div>
+        </section>
+
+        <!-- ═══ UPDATE FACE ══════════════════════════════════════════════════ -->
+        <section id="update" class="section">
+            <h2><i class="fas fa-edit"></i> Update User Face</h2>
+            <div class="form-group">
+                <label><i class="fas fa-users"></i> Select User</label>
+                <select id="update-name"><option value="">Loading users…</option></select>
+            </div>
+            <div class="camera-controls">
+                <button id="start-camera-upd" class="btn-primary" onclick="toggleCamera('upd')">
+                    <i class="fas fa-camera"></i> Start Camera
+                </button>
+                <button id="capture-update-samples" class="btn-secondary" disabled onclick="captureUpdateSample()">
+                    <i class="fas fa-images"></i> Capture (<span id="update-count">0</span>/5)
+                </button>
+                <button id="update-user" class="btn-warning" disabled onclick="updateUser()">
+                    <i class="fas fa-sync-alt"></i> Update Face
+                </button>
+            </div>
+            <div class="camera-container">
+                <video id="video-upd" autoplay playsinline></video>
+                <canvas id="canvas-upd" style="display:none"></canvas>
+            </div>
+            <div id="update-samples-preview" class="samples-grid"></div>
+            <div id="update-status" class="status-message"></div>
+        </section>
+
+        <!-- ═══ GALLERY ══════════════════════════════════════════════════════ -->
+        <section id="gallery" class="section">
+            <h2><i class="fas fa-images"></i> Registered Face Gallery</h2>
+            <div class="form-group">
+                <label><i class="fas fa-user"></i> Select User</label>
+                <select id="gallery-user-select" onchange="viewUserFaces()">
+                    <option value="">Select a user…</option>
+                </select>
+            </div>
+
+            <!-- Best sample -->
+            <div id="best-sample-card" class="info-card" style="display:none">
+                <h3><i class="fas fa-star" style="color:#ffd700"></i> Best Face Sample</h3>
+                <div id="best-sample-container" style="display:flex;align-items:center;gap:20px">
+                    <div style="position:relative;width:130px;height:130px;border-radius:14px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.2)">
+                        <img id="best-sample-img" src="" alt="Best sample" style="width:100%;height:100%;object-fit:cover">
+                        <div class="best-badge">⭐ BEST</div>
+                    </div>
+                    <div id="best-sample-info" style="color:#555;line-height:1.8"></div>
+                </div>
+            </div>
+
+            <!-- All samples -->
+            <div class="info-card">
+                <h3><i class="fas fa-clone"></i> All Saved Samples</h3>
+                <div id="gallery-container" class="gallery-grid">
+                    <p style="color:#777;padding:10px">Select a user to view their face samples.</p>
+                </div>
+            </div>
+            <div id="gallery-status" class="status-message"></div>
+        </section>
+
+        <!-- ═══ USER DETAILS ══════════════════════════════════════════════════ -->
+        <section id="metadata" class="section">
+            <h2><i class="fas fa-id-card"></i> User Details</h2>
+            <div class="form-group">
+                <label><i class="fas fa-user"></i> Select User</label>
+                <select id="metadata-name" onchange="loadUserMetadata()">
+                    <option value="">Select a user…</option>
+                </select>
+            </div>
+            <div id="user-metadata-display" style="display:none">
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h3><i class="fas fa-user-circle"></i> Personal Info</h3>
+                        <div id="personal-info"></div>
+                    </div>
+                    <div class="info-card">
+                        <h3><i class="fas fa-map-pin"></i> Registered Location</h3>
+                        <div id="geo-info"></div>
+                    </div>
+                </div>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h3><i class="fas fa-chart-bar"></i> Attendance Statistics</h3>
+                        <div id="attendance-stats"></div>
+                    </div>
+                    <div class="info-card">
+                        <h3><i class="fas fa-clock"></i> Recent History</h3>
+                        <div id="recent-attendance"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="metadata-status" class="status-message"></div>
+        </section>
+
+        <!-- ═══ REPORTS ═══════════════════════════════════════════════════════ -->
+        <section id="reports" class="section">
+            <h2><i class="fas fa-chart-line"></i> Attendance Reports</h2>
+
+            <!-- Quick stats -->
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3><i class="fas fa-tachometer-alt"></i> Dashboard</h3>
+                    <div id="dashboard-stats"><p style="color:#999">Loading…</p></div>
+                </div>
+                <div class="info-card">
+                    <h3><i class="fas fa-calendar-day"></i> Today's Attendance</h3>
+                    <button class="btn-secondary" style="margin-bottom:10px;padding:8px 16px;font-size:.85rem" onclick="loadTodayAttendance()">
+                        <i class="fas fa-sync"></i> Refresh
+                    </button>
+                    <div id="today-attendance"></div>
+                </div>
+                <div class="info-card">
+                    <h3><i class="fas fa-circle-notch"></i> Active Sessions</h3>
+                    <button class="btn-secondary" style="margin-bottom:10px;padding:8px 16px;font-size:.85rem" onclick="loadActiveSessions()">
+                        <i class="fas fa-sync"></i> Refresh
+                    </button>
+                    <div id="active-sessions"></div>
+                </div>
+            </div>
+
+            <!-- Daily report -->
+            <div class="info-card">
+                <h3><i class="fas fa-calendar-alt"></i> Daily Report</h3>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+                    <div class="form-group" style="margin:0;flex:1;min-width:180px">
+                        <label>Select Date</label>
+                        <input type="date" id="daily-date">
+                    </div>
+                    <button class="btn-primary" style="padding:10px 20px" onclick="loadDailyReport()">
+                        <i class="fas fa-search"></i> Load
+                    </button>
+                    <button class="btn-success" style="padding:10px 20px" onclick="downloadCSV('daily')">
+                        <i class="fas fa-download"></i> Download CSV
+                    </button>
+                </div>
+                <div id="daily-report-table" style="margin-top:14px;overflow-x:auto"></div>
+            </div>
+
+            <!-- Monthly report -->
+            <div class="info-card">
+                <h3><i class="fas fa-calendar-check"></i> Monthly Report</h3>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+                    <div class="form-group" style="margin:0;flex:1;min-width:120px">
+                        <label>Year</label>
+                        <input type="number" id="report-year" value="2026" min="2020" max="2099">
+                    </div>
+                    <div class="form-group" style="margin:0;flex:1;min-width:120px">
+                        <label>Month</label>
+                        <select id="report-month">
+                            <option value="1">January</option><option value="2">February</option>
+                            <option value="3">March</option><option value="4">April</option>
+                            <option value="5">May</option><option value="6">June</option>
+                            <option value="7">July</option><option value="8">August</option>
+                            <option value="9">September</option><option value="10">October</option>
+                            <option value="11">November</option><option value="12">December</option>
+                        </select>
+                    </div>
+                    <button class="btn-primary" style="padding:10px 20px" onclick="loadMonthlyReport()">
+                        <i class="fas fa-search"></i> Load
+                    </button>
+                    <button class="btn-success" style="padding:10px 20px" onclick="downloadCSV('monthly')">
+                        <i class="fas fa-download"></i> Download CSV
+                    </button>
+                </div>
+                <div id="monthly-report-table" style="margin-top:14px;overflow-x:auto"></div>
+            </div>
+
+            <!-- Face-ID report -->
+            <div class="info-card">
+                <h3><i class="fas fa-qrcode"></i> Report by Face ID</h3>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+                    <div class="form-group" style="margin:0;flex:1;min-width:180px">
+                        <label>Face ID</label>
+                        <input type="text" id="faceid-search" placeholder="Enter Face ID">
+                    </div>
+                    <button class="btn-primary" style="padding:10px 20px" onclick="loadFaceIDReport()">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                    <button class="btn-success" style="padding:10px 20px" onclick="downloadCSV('face_id')">
+                        <i class="fas fa-download"></i> Download CSV
+                    </button>
+                </div>
+                <div id="faceid-report-table" style="margin-top:14px;overflow-x:auto"></div>
+            </div>
+
+            <!-- Download all -->
+            <div class="info-card">
+                <h3><i class="fas fa-file-csv"></i> Download All Reports</h3>
+                <div style="display:flex;flex-wrap:wrap;gap:10px">
+                    <button class="btn-info" onclick="downloadCSV('all')"><i class="fas fa-download"></i> All Attendance</button>
+                    <button class="btn-info" onclick="downloadCSV('users')"><i class="fas fa-download"></i> User List</button>
+                    <button class="btn-info" onclick="downloadCSV('daily_summary')"><i class="fas fa-download"></i> Daily Summary</button>
+                    <button class="btn-info" onclick="downloadCSV('monthly_summary')"><i class="fas fa-download"></i> Monthly Summary</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ═══ DELETE ════════════════════════════════════════════════════════ -->
+        <section id="delete" class="section">
+            <h2><i class="fas fa-trash"></i> Delete User</h2>
+            <div class="form-group">
+                <label>Select User to Delete</label>
+                <select id="delete-name"><option value="">Loading users…</option></select>
+            </div>
+            <div class="delete-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <div><strong>Warning:</strong> This action is permanent — all face embeddings, samples, and data will be deleted.</div>
+            </div>
+            <button id="delete-user" class="btn-danger" onclick="deleteUser()">
+                <i class="fas fa-trash"></i> Permanently Delete User
+            </button>
+            <div id="delete-status" class="status-message"></div>
+        </section>
+
+        <!-- ═══ SYSTEM INFO ══════════════════════════════════════════════════ -->
+        <section id="info" class="section">
+            <h2><i class="fas fa-info-circle"></i> System Information</h2>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h3><i class="fas fa-server"></i> API Status</h3>
+                    <div id="api-health"><p>Checking…</p></div>
+                </div>
+                <div class="info-card">
+                    <h3><i class="fas fa-users"></i> Registered Users</h3>
+                    <div id="user-count"><p>Loading…</p></div>
+                </div>
+                <div class="info-card">
+                    <h3><i class="fas fa-map-marker-alt"></i> Your Current GPS</h3>
+                    <div id="current-gps"><p>Waiting for GPS…</p></div>
+                </div>
+                <div class="info-card">
+                    <h3><i class="fas fa-shield-alt"></i> Geo-fence Settings</h3>
+                    <p>Radius: <strong>500 metres</strong></p>
+                    <p>GPS stored at registration time.</p>
+                    <p>Checked on every attendance scan.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>© 2026 Vedra AI V6.2 — Advanced Face Recognition &amp; GPS Attendance System</p>
+    </footer>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════════
+//  CONFIG — change API_BASE_URL to your server address
+// ═══════════════════════════════════════════════════════════════════════════════
+const API_BASE_URL = 'http://localhost:8000';   // ← Change to your server IP
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  GPS state
+// ═══════════════════════════════════════════════════════════════════════════════
+let currentLat = null, currentLng = null, gpsReady = false;
+
+function initGPS() {
+    if (!navigator.geolocation) {
+        updateGPS(null, null, 'GPS not supported by this browser');
+        return;
+    }
+    const opts = { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 };
+    navigator.geolocation.watchPosition(
+        pos => {
+            currentLat = pos.coords.latitude;
+            currentLng = pos.coords.longitude;
+            gpsReady = true;
+            const acc = Math.round(pos.coords.accuracy);
+            updateGPS(currentLat, currentLng, `±${acc}m accuracy`);
+        },
+        err => {
+            gpsReady = false;
+            updateGPS(null, null, `GPS Error: ${err.message}`);
+        },
+        opts
+    );
+}
+
+function updateGPS(lat, lng, note) {
+    const badge = document.getElementById('gps-global-status');
+    const infoEl = document.getElementById('current-gps');
+    if (lat !== null) {
+        badge.className = 'badge badge-geo';
+        badge.innerHTML = `<i class="fas fa-map-marker-alt"></i> GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+        if (infoEl) infoEl.innerHTML = `<p>Lat: <strong>${lat.toFixed(6)}</strong></p>
+            <p>Lng: <strong>${lng.toFixed(6)}</strong></p><p style="color:#999;font-size:.85rem">${note}</p>`;
+        // update section GPS indicators
+        setGPSIndicator('reg-gps-status', true, lat, lng, note);
+        setGPSIndicator('att-gps-status', true, lat, lng, note);
+    } else {
+        badge.className = 'badge badge-offline';
+        badge.innerHTML = `<i class="fas fa-map-marker-alt"></i> GPS: Unavailable`;
+        if (infoEl) infoEl.innerHTML = `<p style="color:#ff4757">${note}</p>`;
+        setGPSIndicator('reg-gps-status', false, null, null, note);
+        setGPSIndicator('att-gps-status', false, null, null, note);
+    }
+}
+
+function setGPSIndicator(id, ok, lat, lng, note) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (ok) {
+        el.className = 'gps-indicator gps-ok';
+        el.innerHTML = `<i class="fas fa-check-circle"></i>
+            <span>GPS Ready: ${lat.toFixed(5)}, ${lng.toFixed(5)} — ${note}
+            (Will be stored as your registered location)</span>`;
+    } else {
+        el.className = 'gps-indicator gps-error';
+        el.innerHTML = `<i class="fas fa-exclamation-triangle"></i>
+            <span>${note} — Attendance geo-fence will be skipped without GPS</span>`;
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  API Client
+// ═══════════════════════════════════════════════════════════════════════════════
+class VedraAPI {
+    constructor(base) { this.base = base; this.streams = new Map(); }
+
+    async req(path, opts = {}) {
+        try {
+            const res = await fetch(`${this.base}${path}`, {
+                headers: { 'Content-Type': 'application/json', ...opts.headers },
+                ...opts
+            });
+            if (!res.ok) {
+                const e = await res.json().catch(() => ({}));
+                throw new Error(e.detail || `HTTP ${res.status}`);
+            }
+            return await res.json();
+        } catch (err) { throw err; }
+    }
+
+    async startCamera(videoEl) {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+                video: { width: 640, height: 480, facingMode: 'user' }
+            });
+            videoEl.srcObject = stream;
+            this.streams.set(videoEl.id, stream);
+            return true;
+        } catch { return false; }
+    }
+
+    stopCamera(videoEl) {
+        const s = this.streams.get(videoEl.id);
+        if (s) { s.getTracks().forEach(t => t.stop()); this.streams.delete(videoEl.id); }
+        if (videoEl.srcObject) videoEl.srcObject = null;
+    }
+
+    captureFrame(videoEl, canvasEl) {
+        const ctx = canvasEl.getContext('2d');
+        canvasEl.width  = videoEl.videoWidth  || 640;
+        canvasEl.height = videoEl.videoHeight || 480;
+        ctx.drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
+        return canvasEl.toDataURL('image/jpeg', 0.85).split(',')[1];
+    }
+}
+
+const api = new VedraAPI(API_BASE_URL);
+let capturedSamples = [];
+let updateSamples   = [];
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  Init
+// ═══════════════════════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+    initGPS();
+    checkAPIStatus();
+    loadUsers();
+    setDefaultDate();
+    setInterval(checkAPIStatus, 30000);
+});
+
+function setDefaultDate() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('daily-date').value = today;
+    document.getElementById('report-month').value = new Date().getMonth() + 1;
+    document.getElementById('report-year').value  = new Date().getFullYear();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  Navigation
+// ═══════════════════════════════════════════════════════════════════════════════
+function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    const sec = document.getElementById(id);
+    if (sec) sec.classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => {
+        if (b.getAttribute('onclick') && b.getAttribute('onclick').includes(`'${id}'`))
+            b.classList.add('active');
+    });
+    stopAllCameras();
+    if (id === 'info')    loadSystemInfo();
+    if (id === 'reports') { loadDashboardStats(); loadTodayAttendance(); loadActiveSessions(); }
+    if (['metadata','gallery','update','delete'].includes(id)) loadUsers();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  Camera helpers
+// ═══════════════════════════════════════════════════════════════════════════════
+async function toggleCamera(sec) {
+    const vid = document.getElementById(`video-${sec}`);
+    const btn = document.getElementById(`start-camera-${sec}`);
+    if (vid.srcObject) {
+        api.stopCamera(vid);
+        btn.innerHTML = '<i class="fas fa-camera"></i> Start Camera';
+        setActionBtns(sec, true);
+    } else {
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Starting…';
+        const ok = await api.startCamera(vid);
+        if (ok) {
+            btn.innerHTML = '<i class="fas fa-stop"></i> Stop Camera';
+            setActionBtns(sec, false);
+        } else {
+            btn.innerHTML = '<i class="fas fa-camera"></i> Start Camera';
+            showStatus(`${sec === 'reg' ? 'register' : sec}-status`, 'Camera access denied', 'error');
+        }
+    }
+}
+
+function setActionBtns(sec, disabled) {
+    if (sec === 'reg') document.getElementById('capture-samples').disabled = disabled;
+    if (sec === 'att') document.getElementById('recognize-face').disabled  = disabled;
+    if (sec === 'upd') document.getElementById('capture-update-samples').disabled = disabled;
+}
+
+function stopAllCameras() {
+    ['reg','att','upd'].forEach(s => {
+        const v = document.getElementById(`video-${s}`);
+        if (v && v.srcObject) api.stopCamera(v);
+        const b = document.getElementById(`start-camera-${s}`);
+        if (b) b.innerHTML = '<i class="fas fa-camera"></i> Start Camera';
+    });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  Sample capture
+// ═══════════════════════════════════════════════════════════════════════════════
+function captureSample() {
+    const vid    = document.getElementById('video-reg');
+    const canvas = document.getElementById('canvas-reg');
+    const b64    = api.captureFrame(vid, canvas);
+    capturedSamples.push(b64);
+    document.getElementById('sample-count').textContent = capturedSamples.length;
+    renderPreviews(capturedSamples, 'samples-preview');
+    if (capturedSamples.length >= 5) document.getElementById('register-user').disabled = false;
+    showStatus('register-status',
+        `Sample ${capturedSamples.length}/5 captured. ${capturedSamples.length >= 5 ? 'Ready to register!' : 'Need ' + (5 - capturedSamples.length) + ' more.'}`,
+        capturedSamples.length >= 5 ? 'success' : 'info');
+}
+
+function captureUpdateSample() {
+    const vid    = document.getElementById('video-upd');
+    const canvas = document.getElementById('canvas-upd');
+    const b64    = api.captureFrame(vid, canvas);
+    updateSamples.push(b64);
+    document.getElementById('update-count').textContent = updateSamples.length;
+    renderPreviews(updateSamples, 'update-samples-preview');
+    if (updateSamples.length >= 5) document.getElementById('update-user').disabled = false;
+    showStatus('update-status', `Sample ${updateSamples.length}/5`, 'info');
+}
+
+function renderPreviews(list, containerId) {
+    const el = document.getElementById(containerId);
+    el.innerHTML = '';
+    list.forEach((img, i) => {
+        el.innerHTML += `
+        <div class="sample-item">
+            <img src="data:image/jpeg;base64,${img}" alt="Sample ${i+1}">
+            <div class="sample-number">${i + 1}</div>
+        </div>`;
+    });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  Register
+// ═══════════════════════════════════════════════════════════════════════════════
+async function registerUser() {
+    const name = document.getElementById('reg-name').value.trim();
+    if (!name) return showStatus('register-status', 'Enter user name!', 'error');
+    if (capturedSamples.length < 5) return showStatus('register-status', 'Capture at least 5 samples.', 'error');
+
+    showStatus('register-status', 'Registering… please wait.', 'info');
+
+    const body = {
+        name,
+        location:  document.getElementById('reg-location').value,
+        role:      document.getElementById('reg-role').value,
+        country:   document.getElementById('reg-country').value,
+        mobile:    document.getElementById('reg-mobile').value,
+        email:     document.getElementById('reg-email').value,
+        face_id:   document.getElementById('reg-faceid').value,
+            encrypt_embeddings: document.getElementById('reg-encrypt-embeddings').checked,
+        registered_lat: gpsReady ? currentLat : null,
+        registered_lng: gpsReady ? currentLng : null,
+        samples_b64: capturedSamples,
+    };
+
+    try {
+        const res = await api.req('/register', {
+            method: 'POST',
+            body: JSON.stringify(body)
+        });
+        let msg = res.message || 'Registered!';
+        if (res.registered_lat) msg += ` | Location saved: (${res.registered_lat.toFixed(4)}, ${res.registered_lng.toFixed(4)})`;
+        showStatus('register-status', msg, 'success');
+        capturedSamples = [];
+        document.getElementById('sample-count').textContent = '0';
+        document.getElementById('samples-preview').innerHTML = '';
+        document.getElementById('reg-name').value = '';
+        document.getElementById('register-user').disabled = true;
+        loadUsers();
+    } catch (err) {
+        showStatus('register-status', err.message, 'error');
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  Recognize & Attendance
+// ═══════════════════════════════════════════════════════════════════════════════
+async function recognizeFace() {
+    const vid    = document.getElementById('video-att');
+    const canvas = document.getElementById('canvas-att');
+    const result = document.getElementById('recognition-result');
+
+    const b64 = api.captureFrame(vid, canvas);
+    showStatus('attendance-status', 'Processing…', 'info');
+
+    try {
+        const res = await api.req('/recognize', {
+            method: 'POST',
+            body: JSON.stringify({
+                image_b64:      b64,
+                attendance_lat: gpsReady ? currentLat : null,
+                attendance_lng: gpsReady ? currentLng : null,
+            })
+        });
+
+        if (res.match_found && res.name !== 'Unknown') {
+            const geoOK  = res.geo_ok !== false;
+            const distTxt = res.distance_m != null
+                ? `<span class="geo-distance-badge ${geoOK ? 'geo-ok-badge' : 'geo-fail-badge'}">
+                    <i class="fas fa-map-marker-alt"></i> ${Math.round(res.distance_m)} m from office
+                   </span>`
+                : '';
+
+            if (geoOK) {
+                result.innerHTML = `
+                    <div class="recognition-success">
+                        <i class="fas fa-user-check"></i>
+                        <h3>${res.name}</h3>
+                        <p>Confidence: ${(res.confidence * 100).toFixed(1)}%</p>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" style="width:${res.confidence*100}%"></div>
+                        </div>
+                        <p><strong>Status:</strong> ${res.attendance_status || 'Processed'}</p>
+                        ${res.in_time  ? `<p><strong>IN:</strong>  ${res.in_time}</p>` : ''}
+                        ${res.out_time ? `<p><strong>OUT:</strong> ${res.out_time} &nbsp; Hours: ${res.hours_worked}h</p>` : ''}
+                        ${distTxt}
+                    </div>`;
+                showStatus('attendance-status', `✅ ${res.name} — ${res.attendance_status}`, 'success');
+            } else {
+                result.innerHTML = `
+                    <div class="recognition-geo-fail">
+                        <i class="fas fa-map-times"></i>
+                        <h3>${res.name} — LOCATION REJECTED</h3>
+                        <p>You are <strong>${Math.round(res.distance_m)} m</strong> from your registered location.<br>
+                           Only within <strong>500 m</strong> is allowed.</p>
+                        ${distTxt}
+                    </div>`;
+                showStatus('attendance-status', `⚠️ Out of geo-fence: ${Math.round(res.distance_m)}m`, 'error');
+            }
+        } else {
+            result.innerHTML = `<div class="recognition-unknown"><i class="fas fa-user-times"></i><h3>Unknown Face</h3></div>`;
+            showStatus('attendance-status', 'Face not recognized', 'error');
+        }
+    } catch (err) {
+        showStatus('attendance-status', err.message, 'error');
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  Update face
+// ═══════════════════════════════════════════════════════════════════════════════
+async function updateUser() {
+    const name = document.getElementById('update-name').value;
+    if (!name) return showStatus('update-status', 'Select user', 'error');
+    if (updateSamples.length < 5) return showStatus('update-status', 'Capture 5 samples', 'error');
+    try {
+        await api.req(`/user/${encodeURIComponent(name)}`, { method: 'DELETE' });
+        await api.req('/register', {
+            method: 'POST',
+            body: JSON.stringify({
+                name, samples_b64: updateSamples,
+                registered_lat: gpsReady ? currentLat : null,
+                registered_lng: gpsReady ? currentLng : null,
+            })
+        });
+        showStatus('update-status', 'Face updated successfully!', 'success');
+        updateSamples = [];
+        document.getElementById('update-count').textContent = '0';
+        document.getElementById('update-samples-preview').innerHTML = '';
+        loadUsers();
+    } catch (err) { showStatus('update-status', err.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  Gallery — shows actual face images from server
+// ═══════════════════════════════════════════════════════════════════════════════
+async function viewUserFaces() {
+    const name = document.getElementById('gallery-user-select').value;
+    const container   = document.getElementById('gallery-container');
+    const bestCard    = document.getElementById('best-sample-card');
+    if (!name) {
+        container.innerHTML = '<p style="color:#777;padding:10px">Select a user.</p>';
+        bestCard.style.display = 'none';
+        return;
+    }
+    container.innerHTML = '<p><i class="fas fa-spinner fa-spin"></i> Loading face samples…</p>';
+    bestCard.style.display = 'none';
+
+    // Load best sample
+    try {
+        const best = await api.req(`/face-samples/${encodeURIComponent(name)}/best`);
+        if (best.best_sample_b64) {
+            document.getElementById('best-sample-img').src = `data:image/jpeg;base64,${best.best_sample_b64}`;
+            const ud = (await api.req(`/users/${encodeURIComponent(name)}`)).user_data || {};
+            document.getElementById('best-sample-info').innerHTML = `
+                <p><strong>Name:</strong> ${name}</p>
+                <p><strong>Face ID:</strong> ${ud.face_id || 'N/A'}</p>
+                <p><strong>Role:</strong> ${ud.role || 'N/A'}</p>
+                <p><strong>Location:</strong> ${ud.location || 'N/A'}</p>`;
+            bestCard.style.display = 'block';
+        }
+    } catch { /* no best sample */ }
+
+    // Load all samples
+    try {
+        const res = await api.req(`/face-samples/${encodeURIComponent(name)}/all?limit=20`);
+        container.innerHTML = '';
+        if (res.samples && res.samples.length > 0) {
+            res.samples.forEach((s, i) => {
+                container.innerHTML += `
+                    <div class="gallery-item" title="${s.filename}">
+                        <img src="data:image/jpeg;base64,${s.b64}" alt="Sample ${i+1}">
+                        <div class="gallery-tag">Sample ${i+1}</div>
+                    </div>`;
+            });
+        } else {
+            container.innerHTML = '<p style="color:#999;padding:10px">No samples found on disk.</p>';
+        }
+    } catch (err) {
+        showStatus('gallery-status', 'Error loading samples: ' + err.message, 'error');
+        container.innerHTML = '<p style="color:#ff4757;padding:10px">Failed to load samples.</p>';
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  User metadata
+// ═══════════════════════════════════════════════════════════════════════════════
+async function loadUserMetadata() {
+    const name    = document.getElementById('metadata-name').value;
+    const display = document.getElementById('user-metadata-display');
+    if (!name) { display.style.display = 'none'; return; }
+    try {
+        const res = await api.req(`/users/${encodeURIComponent(name)}`);
+        display.style.display = 'block';
+        const ud = res.user_data || {};
+        document.getElementById('personal-info').innerHTML = `
+            <p><strong>Name:</strong> ${res.name}</p>
+            <p><strong>Face ID:</strong> ${ud.face_id || 'N/A'}</p>
+            <p><strong>Role:</strong> ${ud.role || 'N/A'}</p>
+            <p><strong>Location:</strong> ${ud.location || 'N/A'}</p>
+            <p><strong>Country:</strong> ${ud.country || 'N/A'}</p>
+            <p><strong>Mobile:</strong> ${ud.mobile || 'N/A'}</p>
+            <p><strong>Email:</strong> ${ud.email || 'N/A'}</p>`;
+        const lat = ud.registered_lat, lng = ud.registered_lng;
+        document.getElementById('geo-info').innerHTML = lat
+            ? `<p><strong>Lat:</strong> ${lat}</p>
+               <p><strong>Lng:</strong> ${lng}</p>
+               <p><strong>Geo-fence:</strong> 500 m radius</p>
+               <p style="margin-top:8px">
+                 <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank"
+                    style="color:#667eea">
+                    <i class="fas fa-map"></i> View on Google Maps
+                 </a>
+               </p>`
+            : '<p style="color:#999">No GPS location stored.</p>';
+        document.getElementById('attendance-stats').innerHTML = `
+            <p><strong>Total Days Present:</strong> ${res.total_attendance_days || 0}</p>
+            <p><strong>Total Hours:</strong> ${(res.total_hours_worked || 0).toFixed(2)} hrs</p>
+            <p><strong>Face Samples on Disk:</strong> ${res.face_samples_on_disk || 0}</p>`;
+        const hist = res.attendance_history || [];
+        if (hist.length) {
+            let html = '<table class="report-table"><tr><th>Date</th><th>IN</th><th>OUT</th><th>Hours</th><th>Distance</th></tr>';
+            hist.slice().reverse().forEach(h => {
+                html += `<tr>
+                    <td>${h.date||''}</td>
+                    <td class="status-in">${h.in_time||''}</td>
+                    <td class="status-out">${h.out_time||''}</td>
+                    <td>${h.hours_worked||0}h</td>
+                    <td>${h.distance_from_office_m ? h.distance_from_office_m + ' m' : '—'}</td>
+                </tr>`;
+            });
+            html += '</table>';
+            document.getElementById('recent-attendance').innerHTML = html;
+        } else {
+            document.getElementById('recent-attendance').innerHTML = '<p style="color:#999">No history yet.</p>';
+        }
+    } catch (err) { showStatus('metadata-status', 'Error: ' + err.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  Delete
+// ═══════════════════════════════════════════════════════════════════════════════
+async function deleteUser() {
+    const name = document.getElementById('delete-name').value;
+    if (!name || !confirm(`Permanently delete user "${name}"? This cannot be undone.`)) return;
+    try {
+        await api.req(`/user/${encodeURIComponent(name)}`, { method: 'DELETE' });
+        showStatus('delete-status', `User "${name}" deleted.`, 'success');
+        loadUsers();
+    } catch (err) { showStatus('delete-status', err.message, 'error'); }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  Reports
+// ═══════════════════════════════════════════════════════════════════════════════
+async function loadDailyReport() {
+    const date = document.getElementById('daily-date').value;
+    if (!date) return;
+    try {
+        const res = await api.req(`/reports/daily/${date}`);
+        renderTable('daily-report-table', res.records || res.data || [], {
+            name: 'Name', face_id: 'Face ID', role: 'Role',
+            in_time: 'IN', out_time: 'OUT', hours_worked: 'Hours',
+            distance_from_office_m: 'Distance(m)', status: 'Status'
+        });
+    } catch (err) { document.getElementById('daily-report-table').innerHTML = `<p style="color:#ff4757">${err.message}</p>`; }
+}
+
+async function loadMonthlyReport() {
+    const year  = document.getElementById('report-year').value;
+    const month = document.getElementById('report-month').value;
+    try {
+        const res = await api.req(`/reports/monthly/${year}/${month}`);
+        renderTable('monthly-report-table', res.records || res.data || [], {
+            name: 'Name', face_id: 'Face ID', role: 'Role',
+            total_days: 'Days', total_hours: 'Total Hours', avg_hours_per_day: 'Avg/Day',
+            mobile: 'Mobile', email: 'Email'
+        });
+    } catch (err) { document.getElementById('monthly-report-table').innerHTML = `<p style="color:#ff4757">${err.message}</p>`; }
+}
+
+async function loadFaceIDReport() {
+    const faceId = document.getElementById('faceid-search').value.trim();
+    if (!faceId) return;
+    try {
+        const res = await api.req(`/reports/face-id/${encodeURIComponent(faceId)}`);
+        renderTable('faceid-report-table', res.records || [], {
+            name: 'Name', face_id: 'Face ID', role: 'Role', date: 'Date',
+            in_time: 'IN', out_time: 'OUT', hours_worked: 'Hours',
+            distance_from_office_m: 'Distance(m)', status: 'Status'
+        });
+    } catch (err) { document.getElementById('faceid-report-table').innerHTML = `<p style="color:#ff4757">${err.message}</p>`; }
+}
+
+function renderTable(containerId, rows, colMap) {
+    const el = document.getElementById(containerId);
+    if (!rows || rows.length === 0) {
+        el.innerHTML = '<p style="color:#999;padding:10px">No records found.</p>';
+        return;
+    }
+    const keys = Object.keys(colMap);
+    let html = '<table class="report-table"><thead><tr>';
+    keys.forEach(k => { html += `<th>${colMap[k]}</th>`; });
+    html += '</tr></thead><tbody>';
+    rows.forEach(row => {
+        html += '<tr>';
+        keys.forEach(k => {
+            const v = row[k] || '';
+            let cls = '';
+            if (k === 'status') {
+                cls = v === 'PRESENT' ? 'status-present' : v === 'ABSENT' ? 'status-absent' : '';
+            }
+            html += `<td class="${cls}">${v}</td>`;
+        });
+        html += '</tr>';
+    });
+    html += '</tbody></table>';
+    el.innerHTML = html;
+}
+
+function downloadCSV(type) {
+    const base = `${API_BASE_URL}/reports/download/${type}`;
+    let url = base;
+    if (type === 'daily') {
+        const date = document.getElementById('daily-date').value;
+        if (!date) return alert('Select a date first');
+        url += `?date=${date}`;
+    } else if (type === 'monthly') {
+        const y = document.getElementById('report-year').value;
+        const m = document.getElementById('report-month').value;
+        url += `?year=${y}&month=${m}`;
+    } else if (type === 'face_id') {
+        const fid = document.getElementById('faceid-search').value.trim();
+        if (!fid) return alert('Enter a Face ID first');
+        url += `?face_id=${encodeURIComponent(fid)}`;
+    }
+    window.open(url, '_blank');
+}
+
+async function loadTodayAttendance() {
+    try {
+        const data = await api.req('/attendance/today');
+        const el   = document.getElementById('today-attendance');
+        if (data.present_users && data.present_users.length) {
+            let html = `<p style="margin-bottom:8px"><strong>Present: ${data.present_count}</strong></p><table class="report-table">
+                <tr><th>Name</th><th>IN</th><th>OUT</th><th>Hours</th></tr>`;
+            data.present_users.forEach(u => {
+                html += `<tr>
+                    <td>${u.name}</td>
+                    <td class="status-in">${u.in_time||'—'}</td>
+                    <td class="status-out">${u.out_time||'—'}</td>
+                    <td>${u.hours_worked || '—'}</td>
+                </tr>`;
+            });
+            el.innerHTML = html + '</table>';
+        } else { el.innerHTML = '<p style="color:#999">No attendance today yet.</p>'; }
+    } catch { document.getElementById('today-attendance').innerHTML = '<p style="color:#ff4757">Load failed</p>'; }
+}
+
+async function loadActiveSessions() {
+    try {
+        const data = await api.req('/attendance-sessions');
+        const el   = document.getElementById('active-sessions');
+        if (data.active_sessions && data.active_sessions.length) {
+            let html = `<p><strong>Active: ${data.total_active}</strong></p><ul style="margin-top:8px">`;
+            data.active_sessions.forEach(s => {
+                html += `<li style="margin-bottom:4px"><i class="fas fa-user" style="color:#2ed573"></i> ${s.name} — IN since ${s.in_time}</li>`;
+            });
+            el.innerHTML = html + '</ul>';
+        } else { el.innerHTML = '<p style="color:#999">No active sessions.</p>'; }
+    } catch { document.getElementById('active-sessions').innerHTML = '<p style="color:#ff4757">Load failed</p>'; }
+}
+
+async function loadDashboardStats() {
+    try {
+        const s = await api.req('/dashboard-stats');
+        document.getElementById('dashboard-stats').innerHTML = `
+            <p><strong>Total Users:</strong> ${s.total_users || 0}</p>
+            <p><strong>Face Samples:</strong> ${s.total_face_samples || 0}</p>
+            <p><strong>Active IN:</strong> ${s.active_sessions || 0}</p>
+            <p><strong>Present Today:</strong> ${s.attendance_today || 0}</p>
+            <p><strong>Hours Today:</strong> ${s.total_hours_today || 0} h</p>
+            <p><strong>AI Models:</strong> ${s.models_ready ? '✅ Ready' : '⚠️ Not loaded'}</p>`;
+    } catch { document.getElementById('dashboard-stats').innerHTML = '<p style="color:#ff4757">Stats error</p>'; }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+//  Utility
+// ═══════════════════════════════════════════════════════════════════════════════
+async function checkAPIStatus() {
+    const el = document.getElementById('api-status');
+    try {
+        const h = await api.req('/health');
+        el.innerHTML = `<i class="fas fa-circle"></i> API Online — v${h.version || '6.2'}`;
+        el.className = 'badge badge-online';
+    } catch {
+        el.innerHTML = '<i class="fas fa-circle"></i> API Offline';
+        el.className = 'badge badge-offline';
+    }
+}
+
+async function loadUsers() {
+    try {
+        const data = await api.req('/users');
+        const ids  = ['update-name', 'delete-name', 'metadata-name', 'gallery-user-select'];
+        ids.forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.innerHTML = '<option value="">Select User…</option>';
+            (data.users || []).forEach(u => {
+                el.innerHTML += `<option value="${u.name}">${u.name}${u.face_id ? ' [' + u.face_id + ']' : ''}</option>`;
+            });
+        });
+    } catch { /* ignore */ }
+}
+
+async function loadSystemInfo() {
+    try {
+        const h = await api.req('/');
+        document.getElementById('api-health').innerHTML = `
+            <p><strong>Engine:</strong> MobileFaceNet V6.2</p>
+            <p><strong>Status:</strong> ${h.status}</p>
+            <p><strong>Models Ready:</strong> ${h.models_ready ? '✅ Yes' : '⚠️ No'}</p>
+            <p><strong>Registered Users:</strong> ${h.registered_users}</p>
+            <p><strong>Total Samples:</strong> ${h.total_face_samples}</p>`;
+        const res = await api.req('/users');
+        document.getElementById('user-count').innerHTML =
+            `<p><strong>${res.total}</strong> users registered</p>`;
+    } catch { document.getElementById('api-health').innerHTML = '<p style="color:#ff4757">Offline</p>'; }
+}
+
+function showStatus(id, msg, type) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = msg;
+    el.className   = `status-message status-${type}`;
+    el.style.display = 'block';
+    setTimeout(() => { el.style.display = 'none'; }, 5000);
+}
+</script>
+</body>
+</html>

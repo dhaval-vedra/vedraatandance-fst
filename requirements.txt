@@ -1,0 +1,24 @@
+# Vedra AI V6.2 - Dependencies
+# Install with: pip install -r requirements.txt
+
+# ── FastAPI core ──────────────────────────────────────────────────────────────
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9
+
+# ── Load Balancer ─────────────────────────────────────────────────────────────
+aiohttp>=3.9.0
+
+# ── Computer Vision ───────────────────────────────────────────────────────────
+opencv-python-headless>=4.9.0
+numpy>=1.26.0
+
+# ── Encryption ────────────────────────────────────────────────────────────────
+cryptography>=42.0.0
+
+# ── AI Models (optional — server works without these, just no face recognition)
+# tensorflow>=2.16.0      # Uncomment if you have .tflite model files
+# faiss-cpu>=1.8.0        # Uncomment for FAISS acceleration (50+ users)
+
+# ── Data validation ───────────────────────────────────────────────────────────
+pydantic>=2.7.0

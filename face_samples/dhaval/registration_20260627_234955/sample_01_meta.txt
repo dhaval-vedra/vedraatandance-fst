@@ -1,0 +1,5 @@
+sample_index: 1
+timestamp: 2026-06-27T23:49:56.109733
+blur_score: 298.28387214123626
+landmark_confidence: 39.427284240722656
+sample_number: 1

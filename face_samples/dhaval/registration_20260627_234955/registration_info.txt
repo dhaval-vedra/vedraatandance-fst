@@ -1,0 +1,13 @@
+User Name: dhaval
+Registration Date: 2026-06-27T23:49:56.845784
+Total Samples: 5
+name: dhaval
+location: india
+face_id: fgyfr
+role: gh
+country: India
+mobile: 434555
+email: gametidhaval980@gmail.com
+registered_lat: 23.45016733158286
+registered_lng: 72.42439483242792
+registered_at: 2026-06-27T23:49:55.683792
